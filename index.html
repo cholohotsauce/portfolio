@@ -222,6 +222,7 @@ a{color:inherit}
 /* the label sits above the island, so the island never covers it when it grows */
 .isl-tag{position:absolute;top:-26px;left:50%;translate:-50% 0;opacity:0;transition:opacity .4s .3s}
 .seg.on .isl-tag{opacity:1}
+.hx{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;z-index:5;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .tg{all:unset;cursor:pointer;width:51px;height:31px;border-radius:999px;background:color-mix(in srgb,var(--text) 22%,transparent);position:relative;transition:background .25s}
 .tg span{position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.25);transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
 .tg.on{background:#34c759}.tg.on span{transform:translateX(20px)}
@@ -976,7 +977,7 @@ html.locked{overflow:hidden;scroll-snap-type:none}
   <ol class="abt-notes" id="relNotes" hidden></ol>
   <p class="abt-f">Made in Toronto.</p>
 </div>
-<script type="application/json" id="buildInfo">{"version": 24, "sha": "de870a6", "shipped": "2026-11-27T13:29:01-05:00", "notes": [{"n": 24, "t": "Fix the audit findings: role line, honest chat, share image, accessibility, SEO"}, {"n": 23, "t": "Use the Mirror logo: ΛRCΛDIO VEGΛ wordmark and ΛV icon"}, {"n": 22, "t": "Add a gold coin that always sits on the Cashout card"}, {"n": 21, "t": "Tie world hand-offs to the scroll"}, {"n": 20, "t": "Add a Liquid Glass tab bar, a playable domino and hand-offs between worlds"}, {"n": 19, "t": "Add build notes, an aging Burp shelf, chef orders and a one-page version"}], "cal": {"end": "2026-11-28", "days": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 6, 0, 0, 4, 0, 0, 1, 2, 2, 0, 0, 0, 0, 0, 0, 16, 4, 0, 11, 14, 10, 4, 4, 9, 12, 1, 0, 0, 8, 4, 20, 2, 4, 0, 13, 22, 0, 0, 0, 2, 4, 2, 1, 8, 0, 11, 9, 0, 0, 3, 10, 0, 0, 0, 10, 2, 0, 4, 0]}}</script>
+<script type="application/json" id="buildInfo">{"version": 24, "sha": "de870a6", "shipped": "2026-11-27T13:29:01-05:00", "notes": [{"n": 24, "t": "Fix the audit findings: role line, honest chat, share image, accessibility, SEO"}, {"n": 23, "t": "Use the Mirror logo: ΛRCΛDIO VEGΛ wordmark and ΛV icon"}, {"n": 22, "t": "Add a gold coin that always sits on the Cashout card"}, {"n": 21, "t": "Tie world hand-offs to the scroll"}, {"n": 20, "t": "Add a Liquid Glass tab bar, a playable domino and hand-offs between worlds"}, {"n": 19, "t": "Add build notes, an aging Burp shelf, chef orders and a one-page version"}], "cal": {"end": "2026-11-28", "days": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 6, 0, 0, 4, 0, 0, 1, 2, 2, 0, 0, 0, 0, 0, 0, 16, 4, 0, 11, 14, 10, 4, 4, 9, 12, 1, 0, 0, 8, 4, 20, 2, 4, 0, 13, 22, 0, 0, 0, 2, 4, 2, 1, 8, 0, 11, 9, 0, 0, 3, 10, 0, 0, 0, 10, 2, 0, 4, 1]}}</script>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -987,24 +988,9 @@ html.locked{overflow:hidden;scroll-snap-type:none}
   const later = []; // timers for the active world
   const wait = (fn, ms) => later.push(setTimeout(fn, reduce ? 0 : ms));
   const clearLater = () => { while (later.length) clearTimeout(later.pop()); };
-  // a light haptic tick on taps: Android through vibrate, iPhone (iOS 18+) through a hidden native switch, which Safari answers with a tick
-  const haptic = (() => {
-    const ios = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    let lab = null;
-    return () => {
-      try {
-        if (!matchMedia('(pointer:coarse)').matches) return;
-        if (navigator.vibrate) { navigator.vibrate(8); return; }
-        if (!ios) return;
-        if (!lab) {
-          lab = document.createElement('label'); lab.setAttribute('aria-hidden', 'true');
-          lab.style.cssText = 'position:fixed;left:-200px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
-          const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.tabIndex = -1; lab.append(i); document.body.append(lab);
-        }
-        lab.click();
-      } catch (e) {}
-    };
-  })();
+  // a light haptic tick on taps: Android through vibrate; iPhone through the invisible switches added at the end
+  const haptic = () => { try { if (navigator.vibrate && matchMedia('(pointer:coarse)').matches) navigator.vibrate(8); } catch (e) {} };
+  const noHx = el => el.innerHTML.replace(/<input[^>]*class="hx"[^>]*>/g, '');
 
   // sentence stagger
   document.querySelectorAll('#sentence .w, #sentence .d, #sentence .lead').forEach((el, i) => el.style.setProperty('--i', i));
@@ -1597,7 +1583,7 @@ html.locked{overflow:hidden;scroll-snap-type:none}
   document.querySelectorAll('.mini').forEach(m => m.querySelector('.win').addEventListener('click', e => {
     e.preventDefault(); peekFrom = m.querySelector('.win'); haptic();
     if (m.dataset.url) { peekGo.href = m.dataset.url; peekGo.hidden = false; } else peekGo.hidden = true;
-    const w = peek.querySelector('.win'); w.innerHTML = m.querySelector('.win').innerHTML;
+    const w = peek.querySelector('.win'); w.innerHTML = noHx(m.querySelector('.win'));
     const v = w.querySelector('video'); const src = m.querySelector('video');
     if (v) { v.src = src.currentSrc || src.dataset.src; v.muted = true; v.loop = true; v.playsInline = true; v.play().catch(() => {}); }
     peek.hidden = false; setInert(true); requestAnimationFrame(() => peek.classList.add('show')); document.getElementById('peekClose').focus({ preventScroll: true });
@@ -1635,7 +1621,7 @@ html.locked{overflow:hidden;scroll-snap-type:none}
   // ---- Dynamic Island menu (desktop): shows where you are and one live detail; opens into the menu ----
   const di = document.getElementById('di'), diBtn = document.getElementById('diBtn'), diRow = document.getElementById('diRow'), diPanel = document.getElementById('diPanel'), diList = document.getElementById('diList');
   const LV = '<svg class="lv" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="4" stroke-miterlimit="10"><path d="M9 45 L19.5 19 L30 45"/><path d="M34 19 L44.5 45 L55 19"/></g></svg>';
-  const tbIcon = id => { const b = tabbar.querySelector(`[data-go="${id}"]`); return b ? b.innerHTML : LV; };
+  const tbIcon = id => { const b = tabbar.querySelector(`[data-go="${id}"]`); return b ? noHx(b) : LV; };
   const krautRing = () => { const [, d, of] = JARS[2]; const k = Math.round(d / of * 100); return `<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="#3a3a3c" stroke-width="2.6"/><circle cx="10" cy="10" r="7.5" fill="none" stroke="#ffd76a" stroke-width="2.6" stroke-linecap="round" pathLength="100" stroke-dasharray="${k} 100" transform="rotate(-90 10 10)"/></svg>`; };
   const DI = {
     top: { meta: '', v: () => '<span class="gd"></span>Open to work', label: 'Arcadio Vega' },
@@ -1757,6 +1743,22 @@ html.locked{overflow:hidden;scroll-snap-type:none}
   const relBtn = document.getElementById('relBtn'), rel = document.getElementById('relNotes');
   relBtn.addEventListener('click', () => { rel.hidden = !rel.hidden; relBtn.setAttribute('aria-expanded', !rel.hidden); if (!rel.hidden) track('Release notes'); });
 
+  // ---- iPhone haptics: iOS ticks only when a finger flips a real switch, so each tappable control gets an invisible one on top.
+  // The switch takes the tap, keeps the event to itself and clicks the control for it.
+  const ios = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (ios && !navigator.vibrate) {
+    const SEL = 'button, .mini .win, #island';
+    const tick = host => {
+      if (host.closest('#peek, #hand') || [...host.children].some(c => c.classList.contains('hx'))) return;
+      if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+      const x = document.createElement('input'); x.type = 'checkbox'; x.setAttribute('switch', ''); x.className = 'hx'; x.tabIndex = -1; x.setAttribute('aria-hidden', 'true');
+      x.addEventListener('click', e => { e.stopPropagation(); host.click(); });
+      host.append(x);
+    };
+    const all = () => document.querySelectorAll(SEL).forEach(tick);
+    all();
+    let q = 0; new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; all(); }); }).observe(document.body, { childList: true, subtree: true });
+  }
   activate(segs[0]);
   segs.forEach(s => io.observe(s));
   if (deep) { root.style.scrollBehavior = 'auto'; document.getElementById(deep).scrollIntoView(); root.style.scrollBehavior = ''; }
