@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Haptics test</title>
+<style>
+  body{margin:0;font:16px/1.45 -apple-system,system-ui,sans-serif;background:#f2f2f7;color:#111;padding:24px 18px 60px}
+  h1{font-size:24px;margin:0 0 6px}
+  p{margin:0 0 18px;color:#555}
+  .row{background:#fff;border-radius:14px;padding:14px 16px;margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .row b{display:block;font-weight:600}
+  .row small{color:#777}
+  button{font:inherit;font-weight:600;border:0;border-radius:999px;padding:10px 18px;background:#0a84ff;color:#fff}
+  #ua{font:12px ui-monospace,monospace;color:#777;word-break:break-all}
+  .ghost{position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:.01;overflow:hidden}
+  .wrap{position:relative;display:inline-block}
+  .wrap .fake{pointer-events:none}
+  .wrap input{position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+  .o01 input{opacity:.02}
+  .o0 input{opacity:0}
+  .ap input{appearance:none;-webkit-appearance:none;opacity:1;background:transparent;border:0}
+  .styled{appearance:none;-webkit-appearance:none;width:51px;height:31px;border-radius:999px;background:#d1d1d6;position:relative;margin:0;transition:background .2s}
+  .styled::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .25s}
+  .styled:checked{background:#34c759}.styled:checked::after{transform:translateX(20px)}
+  #log{font:13px ui-monospace,monospace;color:#333}
+</style>
+</head>
+<body>
+<h1>Haptics test</h1>
+<p>Tap each one on your iPhone and tell me which letters you feel.</p>
+
+<label class="row"><span><b>A. The real switch</b><small>Flip it with your finger</small></span><input type="checkbox" switch></label>
+<div class="row"><span><b>B. Hidden switch, made fresh each tap</b><small>The common web trick</small></span><button type="button" id="b">Tap</button></div>
+<div class="row"><span><b>C. Hidden switch that stays on the page</b><small>What the preview site uses</small></span><button type="button" id="c">Tap</button></div>
+<div class="row"><span><b>D. Tiny switch kept on screen</b><small>Clicked from the button</small></span><button type="button" id="d">Tap</button></div>
+<div class="row"><span><b>E. Vibrate</b><small>Android only</small></span><button type="button" id="e">Tap</button></div>
+<h1 style="margin-top:28px">Round 2</h1>
+<p>Each of these is a button with a real switch hidden on top. Tap each one and tell me which letters you feel.</p>
+<div class="row"><span><b>F. Switch almost invisible</b><small>opacity 0.02</small></span><span class="wrap o01"><button type="button" class="fake">Tap</button><input type="checkbox" switch aria-label="F"></span></div>
+<div class="row"><span><b>G. Switch fully invisible</b><small>opacity 0</small></span><span class="wrap o0"><button type="button" class="fake">Tap</button><input type="checkbox" switch aria-label="G"></span></div>
+<div class="row"><span><b>H. Switch with its look removed</b><small>appearance none</small></span><span class="wrap ap"><button type="button" class="fake">Tap</button><input type="checkbox" switch aria-label="H"></span></div>
+<label class="row"><span><b>I. Real switch, custom look</b><small>styled like the site's toggle</small></span><input class="styled" type="checkbox" switch></label>
+<p id="log"></p>
+<p id="ua"></p>
+
+<label class="ghost" id="dl" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>
+<script>
+document.getElementById('ua').textContent = navigator.userAgent;
+document.getElementById('b').onclick = () => {
+  const l = document.createElement('label'); l.ariaHidden = 'true'; l.style.display = 'none';
+  const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', '');
+  l.append(i); document.head.append(l); l.click(); l.remove();
+};
+let lab;
+document.getElementById('c').onclick = () => {
+  if (!lab) { lab = document.createElement('label'); lab.style.cssText = 'position:fixed;left:-200px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
+    const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); lab.append(i); document.body.append(lab); }
+  lab.click();
+};
+document.getElementById('d').onclick = () => document.getElementById('dl').click();
+document.querySelectorAll('.wrap input').forEach(i=>i.addEventListener('change',()=>{document.getElementById('log').textContent='Tapped '+i.getAttribute('aria-label')+' at '+new Date().toLocaleTimeString()}));
+document.getElementById('e').onclick = () => navigator.vibrate && navigator.vibrate(15);
+</script>
+</body>
+</html>

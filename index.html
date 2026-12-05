@@ -219,8 +219,10 @@ a{color:inherit}
 .add b.tick{animation:tick .45s var(--ease)}
 @keyframes tick{40%{transform:translateY(-4px);color:var(--acc)}}
 .add b{display:inline-block}
-.isl-tag{position:absolute;top:12px;left:calc(50% + 100px);opacity:0;transition:opacity .4s .6s}
+/* the label sits above the island, so the island never covers it when it grows */
+.isl-tag{position:absolute;top:-26px;left:50%;translate:-50% 0;opacity:0;transition:opacity .4s .3s}
 .seg.on .isl-tag{opacity:1}
+.hx{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;z-index:5;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .tg{all:unset;cursor:pointer;width:51px;height:31px;border-radius:999px;background:color-mix(in srgb,var(--text) 22%,transparent);position:relative;transition:background .25s}
 .tg span{position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.25);transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
 .tg.on{background:#34c759}.tg.on span{transform:translateX(20px)}
@@ -457,8 +459,8 @@ html.locked{overflow:hidden;scroll-snap-type:none}
 .peek.show .win{transform:none}
 .peek .scr{aspect-ratio:16/10;position:relative;overflow:hidden}
 .peek video,.peek img{width:100%;height:100%;object-fit:cover;display:block}
-.mini{cursor:zoom-in}
-.mini:focus-visible{outline:2px solid var(--text);outline-offset:6px;border-radius:12px}
+.mini .win{cursor:zoom-in}
+.mini .win:focus-visible{outline:2px solid var(--text);outline-offset:5px}
 .peek-x{all:unset;cursor:pointer;padding:8px 18px;border-radius:999px;background:rgba(255,255,255,.16);font-size:14px;font-weight:500}
 .peek-x:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media (max-width:720px){
@@ -515,7 +517,7 @@ html.locked{overflow:hidden;scroll-snap-type:none}
 .tabbar button.on img,.tabbar button.on svg{transform:scale(1.12)}
 .tb-lens{position:absolute;z-index:0;top:6px;left:6px;width:42px;height:42px;border-radius:50%;transform:translateX(var(--x,0px));transition:transform .5s cubic-bezier(.3,1.3,.5,1),opacity .3s;
   background:linear-gradient(160deg,rgba(255,255,255,.55),rgba(255,255,255,.12));box-shadow:inset 0 1px 1px rgba(255,255,255,.8),inset 0 -1px 2px rgba(0,0,0,.12),0 4px 10px -4px rgba(0,0,0,.35)}
-@media (max-width:720px){
+@media (max-width:720px), (pointer:coarse) and (min-width:721px) and (min-height:521px){
   .tabbar{display:flex;gap:4px;padding:6px;position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);translate:-50% 0;z-index:25;border-radius:999px;
     background:color-mix(in srgb,var(--page) 45%,rgba(255,255,255,.28));-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);
     box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.08),0 0 0 .5px color-mix(in srgb,var(--text) 22%,transparent),0 14px 32px -12px rgba(0,0,0,.45);
@@ -544,8 +546,186 @@ html.locked{overflow:hidden;scroll-snap-type:none}
 .handoff{position:fixed;z-index:30;pointer-events:none;left:0;top:0;transform-origin:50% 50%;will-change:transform}
 .handoff[hidden]{display:none}
 .ho-layer{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform,opacity}
+/* ---------- iPad and other tablets ---------- */
+/* touch screens wider than a phone: the tab bar replaces the side dots, and the header names the world */
+@media (pointer:coarse) and (min-width:721px) and (min-height:521px){
+  .dots{display:none}
+  .where{display:inline}.bar.away .clock{display:none}.bar:not(.away) .where{display:none}
+  .seg{padding-right:max(32px,env(safe-area-inset-right,0px));padding-left:max(32px,env(safe-area-inset-left,0px))}
+  .tabbar{bottom:calc(env(safe-area-inset-bottom,0px) + 18px);padding:7px;gap:8px}
+  .tabbar button,.tb-lens{width:48px;height:48px}.tb-lens{top:7px;left:7px}
+  .tabbar img{width:30px;height:30px;border-radius:8px}.tabbar svg{width:26px;height:26px}
+  .seg:not(.intro){padding-bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
+}
+/* tall screens (iPad held upright): bigger sentence and bigger worlds, so the page isn't half empty */
+@media (min-width:721px) and (orientation:portrait){
+  .sentence{font-size:clamp(34px,6.4vw,72px)}
+  .stage{width:min(660px,100%)}
+  .stage.wide{width:min(860px,100%)}
+  .shelf{padding-top:110px}
+  .about{font-size:clamp(18px,2.4vw,22px)}
+  .grid4{width:min(100%,calc((100svh - 420px)*1.36))}
+  .msgs{height:clamp(260px,calc(100svh - 640px),420px)}
+}
+/* wide but short touch screens (iPad held sideways): the world on the left, its words on the right */
+@media (pointer:coarse) and (orientation:landscape) and (min-width:900px) and (max-height:920px){
+  .seg:not(.intro){grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;column-gap:clamp(36px,5vw,80px);row-gap:14px;align-items:center;
+    padding:calc(env(safe-area-inset-top,0px) + 64px) max(48px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 96px) max(48px,env(safe-area-inset-left,0px))}
+  .seg:not(.intro) .stage{grid-column:1;grid-row:1/5;width:100%;align-self:center}
+  .seg:not(.intro) .name{grid-column:2;grid-row:2;justify-self:start;font-size:clamp(34px,4vw,52px)}
+  .seg:not(.intro) .cap{grid-column:2;grid-row:3;grid-template-columns:1fr;text-align:left;justify-items:start;width:100%}
+  .cap::before{transform-origin:left}
+  .meta{justify-items:start}
+  .story-btn{justify-self:start}
+  #hello .cap{justify-items:start!important;text-align:left!important}
+  .acts{justify-content:flex-start}
+  .mail{justify-content:flex-start}
+  .cx-rows .cx-row:nth-child(n+4){display:flex}
+  .shelf{padding-top:78px}
+  .isl-tag{display:none}
+  .grid4{width:min(100%,calc((100svh - 150px)*1.45))}
+  .msgs{height:clamp(200px,calc(100svh - 360px),360px)}
+}
+/* ---------- header: the wordmark opens About, and Email is always in reach on desktop ---------- */
+.bar .wm{all:unset;cursor:pointer;pointer-events:auto;font-family:"Inter Tight",var(--sans);font-weight:300;font-size:13px;letter-spacing:.34em;white-space:nowrap;border-radius:4px}
+.bar .wm:focus-visible{outline:2px solid var(--text);outline-offset:4px}
+.bar-r{display:flex;align-items:baseline;gap:18px}
+.hd-mail{display:none;pointer-events:auto;font-size:13px;color:var(--text);text-decoration:none;padding:5px 12px;margin:-5px 0;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow .25s,background-color .25s}
+.hd-mail:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 45%,transparent)}
+
+/* ---------- Dynamic Island menu (desktop) ---------- */
+.di{display:none}
+.di-row{display:flex;align-items:center;gap:8px;width:max-content;white-space:nowrap}
+.di-ic{width:24px;height:24px;border-radius:7px;flex:none;display:grid;place-items:center;overflow:hidden;background:#2c2c2e}
+.di-ic img{width:100%;height:100%;object-fit:cover;display:block}
+.di-ic svg{width:15px;height:15px;fill:#fff;opacity:.9}
+.di-ic svg.lv{width:80%;fill:none}
+.di-v{font-family:var(--mono);font-size:12px;color:#d1d1d6;display:inline-flex;align-items:center;gap:6px;margin-left:6px}
+.di-v .gd{width:8px;height:8px;border-radius:50%;background:#30d158;box-shadow:0 0 0 3px rgba(48,209,88,.2)}
+.di-v .pd{width:8px;height:8px;border-radius:50%}
+.di-v svg{width:16px;height:16px}
+.di-v .dom{font-family:"Fraunces",Georgia,serif;font-weight:600;color:#f3ebdd}
+@media (min-width:721px) and (hover:hover) and (pointer:fine){
+  .dots{display:none}
+  .hd-mail{display:inline-block}
+  .di{display:block;position:fixed;z-index:26;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;translate:-50% 0;width:var(--w,190px);height:var(--h,38px);border-radius:20px;background:#000;color:#fff;overflow:hidden;
+    box-shadow:0 0 0 .5px rgba(255,255,255,.1),0 12px 32px -12px rgba(0,0,0,.55);transition:width .55s cubic-bezier(.3,1.25,.45,1),height .55s cubic-bezier(.3,1.25,.45,1),border-radius .5s var(--ease)}
+  .di.open{border-radius:28px}
+  .di-pill{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;align-items:center;justify-content:space-between;height:38px;width:100%;padding:0 14px 0 7px;font:500 13px/1 var(--sans);color:#fff}
+  .di-pill:focus-visible{outline:2px solid #0a84ff;outline-offset:-2px;border-radius:20px}
+  .di-row{transition:opacity .2s}
+  .di-row.swap{opacity:0}
+  .di-prog{position:absolute;left:20px;right:20px;bottom:0;height:2px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden;transition:opacity .2s}
+  .di-prog i{display:block;height:100%;width:var(--p,0%);background:#fff;transition:width .6s var(--ease)}
+  .di.open .di-prog{opacity:0}
+  .di-panel{box-sizing:border-box;width:340px;padding:4px 10px 12px;opacity:0;transition:opacity .2s}
+  .di.open .di-panel{opacity:1;transition-delay:.15s}
+  .di-list{list-style:none;margin:0;padding:0;display:grid;gap:1px}
+  .di-list button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:11px;padding:7px 8px;border-radius:11px;font-size:14px}
+  .di-list button:hover,.di-list button:focus-visible{background:rgba(255,255,255,.1)}
+  .di-list button[aria-current="true"]{background:rgba(255,255,255,.16)}
+  .di-list .di-ic{width:26px;height:26px}
+  .di-list small{margin-left:auto;font-family:var(--mono);font-size:11px;color:#8e8e93}
+  .di-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .di-acts a,.di-acts button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;padding:9px 10px;border-radius:12px;font-size:13px;font-weight:500;background:rgba(255,255,255,.12)}
+  .di-acts .pri{background:#0a84ff}
+  .di-acts a:hover,.di-acts button:hover{filter:brightness(1.15)}
+  .di-acts a:focus-visible,.di-acts button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  .di-acts .wide{grid-column:1/-1;background:transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);font-weight:400;color:#d1d1d6}
+}
+
+/* ---------- Under the hood (Ace Cashout, desktop) ---------- */
+.hood{display:none}
+.hood-k{margin:0 0 10px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;font:400 11.5px/1.4 var(--mono);color:var(--quiet)}
+.hood-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.hood-g>div{padding:12px 14px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow .3s,background-color .3s}
+.hood-g>div:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 70%,transparent);background:color-mix(in srgb,var(--text) 4%,transparent)}
+.hood-g code{font:400 11px var(--mono);color:var(--acc)}
+.hood-g b{display:block;font-weight:500;font-size:14.5px;margin:3px 0 4px}
+.hood-g p{margin:0;font-size:13px;line-height:1.42;color:var(--quiet)}
+.hood{opacity:0;transform:translateY(10px);transition:opacity .5s var(--ease),transform .6s var(--ease)}
+.seg.on .hood{opacity:1;transform:none;transition-delay:.36s}
+
+/* ---------- desktop: each world splits into words and demo, sides alternate ---------- */
+@media (min-width:1100px) and (min-height:600px) and (hover:hover) and (pointer:fine){
+  .seg.split{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:1fr auto auto auto 1fr;column-gap:clamp(48px,6vw,112px);row-gap:18px;align-items:center;justify-items:stretch;
+    padding-left:max(clamp(56px,7vw,128px),env(safe-area-inset-left,0px));padding-right:max(clamp(64px,7vw,128px),env(safe-area-inset-right,0px))}
+  .seg.split .stage{grid-column:2;grid-row:1/6;width:min(620px,100%);justify-self:center;align-self:center}
+  .seg.split .stage.wide{width:min(680px,100%)}
+  .seg.split .name{grid-column:1;grid-row:2;justify-self:start;text-align:left;font-size:clamp(34px,3.9vw,58px)}
+  .seg.split .cap{grid-column:1;grid-row:3;grid-template-columns:1fr;width:100%;max-width:540px;gap:14px}
+  .seg.split .meta{gap:4px}
+  .seg.split .hood{display:block;grid-column:1;grid-row:4;max-width:540px}
+  .seg.split.flip{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+  .seg.split.flip .stage{grid-column:1}
+  .seg.split.flip .name,.seg.split.flip .cap,.seg.split.flip .hood{grid-column:2}
+  #hello.split .cap{justify-items:start!important;text-align:left!important}
+  #hello.split .acts{justify-content:flex-start}
+  #hello.split .mail{justify-content:flex-start}
+  #hello.split .msgs{height:clamp(240px,calc(100svh - 360px),380px)}
+  #sites.split .grid4{width:100%}
+  #burp .sw{display:grid;grid-template-columns:auto auto;justify-content:space-between;align-items:end;row-gap:18px}
+  #burp .sw .ctl:nth-child(3){grid-column:1/-1;justify-self:center;justify-items:center}
+  .cx-rows .cx-row:nth-child(n+4){display:flex}
+}
+@media (min-width:1100px) and (max-height:860px) and (hover:hover) and (pointer:fine){ .hood-g p{display:none} .hood-g>div{padding:10px 12px} }
+@media (min-width:1100px) and (max-height:760px) and (hover:hover) and (pointer:fine){ .seg.split{row-gap:12px} .seg.split .cap{gap:8px;padding-top:14px} .hood-k{margin-bottom:6px} .hood-g{gap:8px} .hood-g b{font-size:13.5px;margin:2px 0 0} }
+@media (min-width:721px) and (max-width:1099px) and (hover:hover) and (pointer:fine){ #burp .sw{display:grid;grid-template-columns:auto auto;justify-content:space-between;align-items:end;row-gap:16px} #burp .sw .ctl:nth-child(3){grid-column:1/-1;justify-self:center;justify-items:center} }
+
+/* ---------- client sites: links under the cards ---------- */
+.mini .lbl a{color:var(--text);text-underline-offset:3px;text-decoration-color:var(--line)}
+.mini .lbl a:hover{text-decoration-color:currentColor}
+.peek-acts{display:flex;gap:10px}
+.peek-go{all:unset;cursor:pointer;padding:8px 18px;border-radius:999px;background:#fff;color:#111;font-size:14px;font-weight:500}
+.peek-go:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+/* ---------- About This Site ---------- */
+.abt-bg{position:fixed;inset:0;z-index:44;background:rgba(0,0,0,.28);opacity:0;transition:opacity .3s}
+.abt-bg.on{opacity:1}
+.abt{position:fixed;left:50%;top:50%;z-index:45;width:min(380px,calc(100vw - 32px));max-height:calc(100svh - 32px);overflow-y:auto;overscroll-behavior:contain;translate:-50% -50%;scale:.94;opacity:0;transition:scale .35s cubic-bezier(.3,1.3,.5,1),opacity .25s;
+  border-radius:18px;padding:14px 22px 20px;text-align:center;color:#1c1c1e;font-variant-numeric:tabular-nums;
+  background:rgba(246,246,248,.86);-webkit-backdrop-filter:blur(28px) saturate(1.7);backdrop-filter:blur(28px) saturate(1.7);box-shadow:0 0 0 .5px rgba(0,0,0,.18),inset 0 0 0 .5px rgba(255,255,255,.7),0 30px 80px -10px rgba(0,0,0,.45)}
+.abt.on{scale:1;opacity:1}
+.abt-tl{display:flex;gap:8px}
+.abt-tl i,.abt-x{width:12px;height:12px;border-radius:50%;background:#d6d6d8;flex:none}
+.abt-x{all:unset;cursor:pointer;width:12px;height:12px;border-radius:50%;background:#ff5f57;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.15);display:grid;place-items:center;font-size:10px;line-height:1;color:transparent}
+.abt-x:hover,.abt-x:focus-visible{color:#4d0000}
+.abt-x{position:relative}.abt-x::after{content:"";position:absolute;inset:-16px}
+.abt-x:focus-visible{outline:2px solid #0a84ff;outline-offset:2px}
+.abt-ic{width:88px;height:88px;margin:12px auto 10px;border-radius:21px;display:grid;place-items:center;color:#111;background:linear-gradient(#fff,#dcdce0);box-shadow:0 8px 20px -6px rgba(0,0,0,.3),inset 0 -2px 0 rgba(0,0,0,.06),inset 0 0 0 .5px rgba(0,0,0,.08)}
+.abt-ic svg{width:64%}
+.abt h2{margin:0;font-weight:600;font-size:21px;letter-spacing:-.015em}
+.abt-v{margin:2px 0 14px;font-size:12.5px;color:#6e6e73}
+.abt dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px;margin:0 0 16px;text-align:left;font-size:12.5px}
+.abt dt{color:#6e6e73;text-align:right}
+.abt dd{margin:0}
+.abt-cal{margin:0 0 16px;padding:12px;border-radius:12px;background:rgba(0,0,0,.04);text-align:left}
+.abt-cal p{margin:0;font-size:12px;color:#6e6e73}
+.abt-cal p b{color:#1c1c1e;font-weight:600}
+.cal{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;margin:9px 0 7px}
+.cal i{aspect-ratio:1;border-radius:2.5px;background:rgba(0,0,0,.07)}
+.cal i[data-l="1"]{background:#9be9a8}.cal i[data-l="2"]{background:#40c463}.cal i[data-l="3"]{background:#30a14e}.cal i[data-l="4"]{background:#216e39}
+.abt-bt{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.abt-bt button,.abt-bt a{all:unset;cursor:pointer;font-size:12.5px;padding:5px 12px;border-radius:7px;background:#fff;color:#1c1c1e;box-shadow:0 0 0 .5px rgba(0,0,0,.16),0 1px 2px rgba(0,0,0,.08)}
+.abt-bt button:focus-visible,.abt-bt a:focus-visible{outline:2px solid #0a84ff;outline-offset:2px}
+.abt-notes{list-style:none;margin:14px 0 0;padding:12px 0 0;border-top:1px solid rgba(0,0,0,.1);display:grid;gap:7px;text-align:left;font-size:12.5px}
+.abt-notes a{color:inherit;text-decoration:none;display:grid;grid-template-columns:34px minmax(0,1fr);gap:6px}
+.abt-notes a:hover span:last-child{text-decoration:underline}
+.abt-notes span:first-child{font-family:var(--mono);font-size:11px;color:#8e8e93;padding-top:1px}
+.abt-f{margin:14px 0 0;font-size:11px;color:#8e8e93}
+.foot-links{display:flex;gap:16px;justify-content:center;margin:0}
+.foot-links button{all:unset;cursor:pointer;font-size:12px;color:var(--quiet)}
+.foot-links button:hover{color:var(--text)}
+.foot-links button:focus-visible{outline:2px solid var(--text);outline-offset:3px;border-radius:3px}
+
+/* ---------- story sheet grows out of its button (View Transitions) ---------- */
+.sheet.vt,.sheet-bg.vt{transition:none}
+::view-transition-group(story){animation-duration:.55s;animation-timing-function:cubic-bezier(.2,.9,.2,1)}
+::view-transition-old(story),::view-transition-new(story){height:100%;object-fit:cover;object-position:top}
+
 @media (prefers-reduced-motion:reduce){
   :root{transition:none}
+  .hood{opacity:1;transform:none}
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}
   .cap>*,.name{opacity:1;transform:none}
@@ -556,7 +736,14 @@ html.locked{overflow:hidden;scroll-snap-type:none}
 </head>
 <body>
 
-<header class="bar" id="bar"><b class="wm" role="img" aria-label="Arcadio Vega">ΛRCΛDIO VEGΛ</b><span class="clock" id="clock">Toronto</span><span class="where" id="where"></span></header>
+<header class="bar" id="bar"><button class="wm" type="button" id="wmBtn" aria-label="Arcadio Vega. About this site" data-about>ΛRCΛDIO VEGΛ</button><span class="bar-r"><span class="clock" id="clock">Toronto</span><span class="where" id="where"></span><a class="hd-mail" id="hdMail" href="mailto:arcadiovega1@gmail.com">Email me</a></span></header>
+<div class="di" id="di">
+  <button class="di-pill" type="button" id="diBtn" aria-expanded="false" aria-controls="diPanel" aria-label="Open the menu"><span class="di-row" id="diRow"></span><span class="di-prog" aria-hidden="true"><i></i></span></button>
+  <div class="di-panel" id="diPanel" hidden>
+    <ul class="di-list" id="diList" aria-label="Worlds"></ul>
+    <div class="di-acts"><a class="pri" href="mailto:arcadiovega1@gmail.com" id="diMail">Email me</a><button type="button" id="diCopy">Copy email</button><button type="button" id="diLink">Copy link</button><button type="button" data-about>About this site</button></div>
+  </div>
+</div>
 <div class="prog" id="prog" aria-hidden="true"></div>
 <nav class="tabbar hide" id="tabbar" aria-label="Worlds"><span class="tb-lens" aria-hidden="true"></span>
   <button type="button" data-go="cashout" aria-label="Ace Cashout"><img src="/w/i-cash.webp" alt=""></button>
@@ -567,7 +754,7 @@ html.locked{overflow:hidden;scroll-snap-type:none}
   <button type="button" data-go="hello" aria-label="Say hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c-5 0-9 3.3-9 7.4 0 2.3 1.3 4.4 3.4 5.8-.2 1.3-.9 2.6-2 3.6 2 .1 3.9-.6 5.2-1.7.8.2 1.6.3 2.4.3 5 0 9-3.3 9-7.5S17 3.5 12 3.5z"/></svg></button>
 </nav>
 
-<div class="peek" id="peek" hidden role="dialog" aria-modal="true" aria-label="Site preview"><div class="win"></div><button type="button" class="peek-x" id="peekClose">Close</button></div>
+<div class="peek" id="peek" hidden role="dialog" aria-modal="true" aria-label="Site preview"><div class="win"></div><div class="peek-acts"><a class="peek-go" id="peekGo" target="_blank" rel="noopener" hidden>Visit the site ↗</a><button type="button" class="peek-x" id="peekClose">Close</button></div></div>
 <nav class="dots" id="dots" aria-label="Sections"></nav>
 
 <main>
@@ -580,7 +767,7 @@ html.locked{overflow:hidden;scroll-snap-type:none}
     <a class="skim" href="/short.html">Short on time? One page →</a>
   </section>
 
-  <section class="seg" id="cashout" data-name="Ace Cashout" data-page="#15130f" data-text="#f2ece0" data-acc="#d9b46a" data-world="cash">
+  <section class="seg split" id="cashout" data-name="Ace Cashout" data-page="#15130f" data-text="#f2ece0" data-acc="#d9b46a" data-world="cash">
     <div class="stage">
       <div class="cx" id="cx">
         <div class="cx-ins"><div class="cx-in">Cash tips<b data-v="182.50"></b></div><div class="cx-in">Card tips<b data-v="431.25"></b></div></div>
@@ -601,12 +788,21 @@ html.locked{overflow:hidden;scroll-snap-type:none}
       <p class="about">The closing shift enters the tips, taps who worked, and gets an exact split, even offline. It replaced a phone calculator and a lot of second-guessing at close.</p>
       <div class="meta"><span>Web app</span><span>Used at The Ace since March 2025, about <span id="services">700</span> services so far</span><a href="https://acecashout.com" target="_blank" rel="noopener">Visit acecashout.com ↗</a><button class="story-btn" type="button" id="storyOpen" data-story="cash">Read the story →</button></div>
     </div>
+    <div class="hood" role="group" aria-label="Under the hood">
+      <p class="hood-k"><span>Under the hood</span><span>Next.js · TypeScript · Postgres · Vercel cron · Resend · tests in CI</span></p>
+      <div class="hood-g">
+        <div><code>rounding</code><b>Exact to the cent</b><p>Whole cents with largest-remainder rounding, so payouts plus the kitchen’s share always equal the tips. Unit tests pin it down.</p></div>
+        <div><code>row lock</code><b>Never pays twice</b><p>A save locks that week’s row in the database. Once a week is paid, nothing can change it.</p></div>
+        <div><code>send log</code><b>No duplicate stubs</b><p>Each email claims a row in a log first, so a retried job never sends a pay stub twice.</p></div>
+        <div><code>offline</code><b>Works with no signal</b><p>A service worker caches the calculator, unsent saves wait on the device, and the server upserts.</p></div>
+      </div>
+    </div>
   </section>
 
-  <section class="seg" id="burp" data-name="Burp" data-page="#6a4de4" data-text="#ffffff" data-acc="#ffd76a" data-world="burp" data-q="88%">
+  <section class="seg split flip" id="burp" data-name="Burp" data-page="#6a4de4" data-text="#ffffff" data-acc="#ffd76a" data-world="burp" data-q="88%">
     <div class="stage">
       <div class="shelf" id="shelf">
-        <div class="island" id="island" aria-hidden="true"><img loading="lazy" decoding="async" class="ic" src="/w/i-burp.webp" alt=""><div class="tx"><b>Sauerkraut</b><span>Time to burp this jar</span></div><span class="act">Burped it</span><svg class="ring2" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="#3a3a3c" stroke-width="2.4"/><circle cx="10" cy="10" r="8" fill="none" stroke="#ffd76a" stroke-width="2.4" stroke-linecap="round" pathLength="100" stroke-dasharray="71 100" transform="rotate(-90 10 10)"/></svg></div>
+        <div class="island" id="island" aria-hidden="true"><img class="ic" src="/w/i-burp.webp" alt=""><div class="tx"><b>Sauerkraut</b><span>Time to burp this jar</span></div><span class="act">Burped it</span><svg class="ring2" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="#3a3a3c" stroke-width="2.4"/><circle cx="10" cy="10" r="8" fill="none" stroke="#ffd76a" stroke-width="2.4" stroke-linecap="round" pathLength="100" stroke-dasharray="71 100" transform="rotate(-90 10 10)"/></svg></div>
         <i class="tag isl-tag">Live Activity · ActivityKit</i>
       </div>
       <div class="sw" id="brineUI">
@@ -616,7 +812,7 @@ html.locked{overflow:hidden;scroll-snap-type:none}
       </div>
       <button class="codebtn" type="button">&lt;/&gt; Show the code</button>
     </div>
-    <h2 class="name"><img loading="lazy" decoding="async" src="/w/i-burp.webp" alt="">Burp</h2>
+    <h2 class="name"><img src="/w/i-burp.webp" alt="">Burp</h2>
     <div class="cap">
       <p class="about">A native iPhone app for ferments. It reminds me which jar needs a burp, works out the salt for a brine, and keeps tasting notes and photos.</p>
       <div class="meta"><span>iPhone app · SwiftUI</span><span>In progress</span><button class="story-btn" type="button" data-story="burp">Read the build notes →</button></div>
@@ -626,7 +822,7 @@ html.locked{overflow:hidden;scroll-snap-type:none}
   <section class="seg" id="cochina" data-name="La Cochina" data-page="#1f4d3a" data-text="#f3ebdd" data-acc="#ddbe78" data-world="cochina" data-q="72%">
     <div class="stage wide">
       <div class="table">
-        <div class="phone-l"><img loading="lazy" decoding="async" src="/w/coch-inicio.webp" alt="La Cochina home screen design: captain card, Clásico and Modo Calle tables"></div>
+        <div class="phone-l"><img src="/w/coch-inicio.webp" alt="La Cochina home screen design: captain card, Clásico and Modo Calle tables"></div>
         <div class="chain" id="chain"></div>
         <div class="hand" id="hand" aria-label="Your hand"></div>
         <p class="hand-hint" id="handHint" aria-live="polite"></p>
@@ -646,24 +842,24 @@ html.locked{overflow:hidden;scroll-snap-type:none}
     </div>
   </section>
 
-  <section class="seg" id="ghost" data-name="The Miracle Ghost" data-page="#f3f3f1" data-text="#0b0b0b" data-acc="#1db954" data-world="ghost">
+  <section class="seg split" id="ghost" data-name="The Miracle Ghost" data-page="#f3f3f1" data-text="#0b0b0b" data-acc="#1db954" data-world="ghost">
     <div class="stage">
-      <div class="wall" id="wall"><canvas id="paint"></canvas><div class="ghost" id="ghostEl"><img loading="lazy" decoding="async" src="/w/ghost-cut.webp" alt="The 3D ghost from the site"></div><span class="hint">Drag to paint the wall</span></div>
+      <div class="wall" id="wall"><canvas id="paint"></canvas><div class="ghost" id="ghostEl"><img src="/w/ghost-cut.webp" alt="The 3D ghost from the site"></div><span class="hint">Drag to paint the wall</span></div>
     </div>
-    <h2 class="name"><img loading="lazy" decoding="async" src="/w/i-ghost.webp" alt="">The Miracle Ghost</h2>
+    <h2 class="name"><img src="/w/i-ghost.webp" alt="">The Miracle Ghost</h2>
     <div class="cap">
       <p class="about">A website and shop for AES, a Miami street artist and one of the graffiti artists featured in GTA VI. It has an interactive 3D ghost with tricks and moods, and a wall you can paint.</p>
       <div class="meta"><span>Client website · paid work</span><span>Next.js, three.js, Shopify</span><a href="https://themiracleghost.com" target="_blank" rel="noopener">Visit themiracleghost.com ↗</a></div>
     </div>
   </section>
 
-  <section class="seg" id="sites" data-name="Client sites" data-page="#e9e6df" data-text="#121212" data-acc="#121212" data-world="sites">
+  <section class="seg split flip" id="sites" data-name="Client sites" data-page="#e9e6df" data-text="#121212" data-acc="#121212" data-world="sites">
     <div class="stage wide">
       <div class="grid4">
-        <a class="mini" role="button" tabindex="0" style="--r:-1.2deg"><div class="win"><div class="tb"><i></i><i></i><i></i><span>The Ace</span></div><div class="scr"><video muted loop playsinline preload="none" poster="/w/ace-poster.webp" data-src="/w/ace.mp4"></video></div></div><div class="lbl"><b>The Ace</b><small>Restaurant, Toronto</small></div></a>
-        <a class="mini" role="button" tabindex="0" style="--r:1deg"><div class="win"><div class="tb"><i></i><i></i><i></i><span>Huellas</span></div><div class="scr"><img loading="lazy" decoding="async" class="pan" src="/w/huellas.webp" alt="Huellas clinic home page"></div></div><div class="lbl"><b>Huellas</b><small>Vet clinic, Caracas</small></div></a>
-        <a class="mini" role="button" tabindex="0" style="--r:.8deg"><div class="win"><div class="tb"><i></i><i></i><i></i><span>Dr. Lester Vega</span></div><div class="scr"><video muted loop playsinline preload="none" poster="/w/lester-poster.webp" data-src="/w/lester.mp4"></video></div></div><div class="lbl"><b>Dr. Lester Vega</b><small>Veterinary cardiologist</small></div></a>
-        <a class="mini" role="button" tabindex="0" style="--r:-1deg"><div class="win"><div class="tb"><i></i><i></i><i></i><span>Walter Mehrer</span></div><div class="scr"><video muted loop playsinline preload="none" poster="/w/walter-poster.webp" data-src="/w/walter.mp4" data-t="8"></video></div></div><div class="lbl"><b>Walter Mehrer</b><small>Writer</small></div></a>
+        <div class="mini" style="--r:-1.2deg" data-url="https://the-ace-website.vercel.app"><div class="win" role="button" tabindex="0"><div class="tb"><i></i><i></i><i></i><span>The Ace</span></div><div class="scr"><video muted loop playsinline preload="none" poster="/w/ace-poster.webp" data-src="/w/ace.mp4"></video></div></div><div class="lbl"><b>The Ace</b><small>Restaurant, Toronto · <a href="https://the-ace-website.vercel.app" target="_blank" rel="noopener">Visit ↗</a></small></div></div>
+        <div class="mini" style="--r:1deg" data-url="https://huellas-demo.vercel.app"><div class="win" role="button" tabindex="0"><div class="tb"><i></i><i></i><i></i><span>Huellas</span></div><div class="scr"><img class="pan" src="/w/huellas.webp" alt="Huellas clinic home page"></div></div><div class="lbl"><b>Huellas</b><small>Vet clinic, Caracas · <a href="https://huellas-demo.vercel.app" target="_blank" rel="noopener">Visit ↗</a></small></div></div>
+        <div class="mini" style="--r:.8deg" data-url="https://lestervega.vercel.app"><div class="win" role="button" tabindex="0"><div class="tb"><i></i><i></i><i></i><span>Dr. Lester Vega</span></div><div class="scr"><video muted loop playsinline preload="none" poster="/w/lester-poster.webp" data-src="/w/lester.mp4"></video></div></div><div class="lbl"><b>Dr. Lester Vega</b><small>Veterinary cardiologist · <a href="https://lestervega.vercel.app" target="_blank" rel="noopener">Visit ↗</a></small></div></div>
+        <div class="mini" style="--r:-1deg"><div class="win" role="button" tabindex="0"><div class="tb"><i></i><i></i><i></i><span>Walter Mehrer</span></div><div class="scr"><img class="pan" src="/w/walter.webp" alt="Walter Mehrer site: the GlassVault page"></div></div><div class="lbl"><b>Walter Mehrer</b><small>Writer · preview</small></div></div>
       </div>
     </div>
     <h2 class="name">Client sites</h2>
@@ -673,7 +869,7 @@ html.locked{overflow:hidden;scroll-snap-type:none}
     </div>
   </section>
 
-  <section class="seg" id="hello" data-name="Say hi" data-page="#000000" data-text="#f2f2f4" data-acc="#0a84ff" data-world="hello">
+  <section class="seg split" id="hello" data-name="Say hi" data-page="#000000" data-text="#f2f2f4" data-acc="#0a84ff" data-world="hello">
     <div class="stage">
       <div class="chat" id="chat">
         <div class="who"><span class="av" aria-hidden="true"><svg class="lv" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.4" stroke-miterlimit="10"><path d="M9 45 L19.5 19 L30 45"/><path d="M34 19 L44.5 45 L55 19"/></g></svg></span><b>Arcadio Vega ›</b></div>
@@ -685,7 +881,7 @@ html.locked{overflow:hidden;scroll-snap-type:none}
     <h2 class="name">Say hi</h2>
     <div class="cap" style="grid-template-columns:1fr;justify-items:center;text-align:center">
       <div class="acts about"><a class="btn primary" id="mailme" href="mailto:arcadiovega1@gmail.com">Email me</a><a class="btn" href="https://github.com/cholohotsauce" target="_blank" rel="noopener">GitHub ↗</a><a class="btn" href="https://www.linkedin.com/in/arcadio-vega" target="_blank" rel="noopener">LinkedIn ↗</a></div>
-      <a class="prev" href="/lens.html">Previous site</a>
+      <p class="foot-links"><button class="prev" type="button" data-about>About this site</button><a class="prev" href="/lens.html">Previous site</a></p>
       <p class="mail meta"><span class="addr">arcadiovega1@gmail.com</span> <button class="copy" type="button" id="copy">Copy</button></p>
     </div>
   </section>
@@ -698,10 +894,10 @@ html.locked{overflow:hidden;scroll-snap-type:none}
   </div>
 </div>
 <template id="st-cash">
-    <p class="st-k"><img loading="lazy" decoding="async" src="/w/i-cash.webp" alt="">Ace Cashout · case study</p>
+    <p class="st-k"><img src="/w/i-cash.webp" alt="">Ace Cashout · case study</p>
     <h2 id="stTitle">How The Ace pays its tips</h2>
     <p class="st-lede">The Ace is a restaurant where the floor staff split tips at the end of every night. This started as a one-screen calculator for that split and grew into the system the owner uses to pay tips each week.</p>
-    <div class="st-shots"><img loading="lazy" decoding="async" src="/w/cs-results-polish.webp" alt="Results card after a cash-out"><img loading="lazy" decoding="async" src="/w/cs-payday.webp" alt="The owner's Payday view"><img loading="lazy" decoding="async" src="/w/cs-pay-stub.webp" alt="A staff member's emailed pay stub"></div>
+    <div class="st-shots"><img src="/w/cs-results-polish.webp" alt="Results card after a cash-out"><img src="/w/cs-payday.webp" alt="The owner's Payday view"><img src="/w/cs-pay-stub.webp" alt="A staff member's emailed pay stub"></div>
     <h3>The problem</h3>
     <p>At close, someone adds the cash and card tips, takes the kitchen’s share and divides the rest by hours worked. On a phone calculator that was slow and easy to get wrong by a few cents.</p>
     <p>The bigger cost sat with the owner. Every week he opened a folder of nightly PDFs, one by one, and added everything up by hand.</p>
@@ -717,18 +913,18 @@ html.locked{overflow:hidden;scroll-snap-type:none}
       <div><b>Duplicate stubs</b><p>Each email first claims a row in a log, so a retried job never sends a duplicate pay stub.</p></div>
       <div><b>No signal</b><p>A service worker caches the calculator, unsent saves wait on the device, and the server treats a save as an upsert.</p></div>
     </div>
-    <img loading="lazy" decoding="async" class="st-wide" src="/w/cs-trends.webp" alt="Trends: tips per week and average night by weekday">
+    <img class="st-wide" src="/w/cs-trends.webp" alt="Trends: tips per week and average night by weekday">
     <h3>Outcome</h3>
     <p class="st-out">Paying tips went from opening every PDF and adding them up by hand to reading one email and tapping one button, and every number has a trail behind it.</p>
     <p class="st-stack">Next.js, React, TypeScript, Tailwind, Postgres, Vercel cron, Resend · tests in CI</p>
     <a class="btn st-go" href="https://acecashout.com" target="_blank" rel="noopener">Visit acecashout.com ↗</a>
 </template>
 <template id="st-burp">
-    <p class="st-k"><img loading="lazy" decoding="async" src="/w/i-burp.webp" alt="">Burp · build notes</p>
+    <p class="st-k"><img src="/w/i-burp.webp" alt="">Burp · build notes</p>
     <h2 id="stTitle">A fermentation tracker that keeps everything on the phone</h2>
     <p class="st-lede">I built Burp to keep track of the fermentation jars in my kitchen: which jar needs a burp, how much salt to add, and tasting notes and photos as each batch develops.</p>
     <p class="st-callout"><b>Private by design.</b> No accounts, cloud sync, analytics, ads or third-party packages. The data stays on the device.</p>
-    <div class="st-shots"><img loading="lazy" decoding="async" src="/w/burp-1-tall.webp" alt="Jars list with progress rings"><img loading="lazy" decoding="async" src="/shots/burp-3.webp" alt="Brine calculator"><img loading="lazy" decoding="async" src="/shots/burp-4.webp" alt="New jar sheet"></div>
+    <div class="st-shots"><img src="/w/burp-1-tall.webp" alt="Jars list with progress rings"><img src="/shots/burp-3.webp" alt="Brine calculator"><img src="/shots/burp-4.webp" alt="New jar sheet"></div>
     <h3>What it does</h3>
     <div class="st-two">
       <div><b>Jars and reminders</b><p>Tracks Fruit, Veg, Chili, Kombucha and Honey ferments. Local reminders say when a jar needs a burp, with a “Burped it” action. Widgets, Live Activities and Siri Shortcuts can burp a jar or find the next one.</p></div>
@@ -743,10 +939,10 @@ html.locked{overflow:hidden;scroll-snap-type:none}
     <p class="st-stack">Swift 6, SwiftUI, SwiftData, WidgetKit, ActivityKit, App Intents, UserNotifications · Swift Testing and XCTest</p>
 </template>
 <template id="st-coch">
-    <p class="st-k"><img loading="lazy" decoding="async" src="/w/i-coch.webp" alt="">La Cochina · build notes</p>
+    <p class="st-k"><img src="/w/i-coch.webp" alt="">La Cochina · build notes</p>
     <h2 id="stTitle">Venezuelan dominoes, rules first</h2>
     <p class="st-lede">Partner dominoes the way they’re played in Venezuela: four players in two teams, the double-six (“la cochina”) opens, and the first team to 100 wins.</p>
-    <img loading="lazy" decoding="async" class="st-wide st-land" src="/w/coch-inicio.webp" alt="Home screen design with the captain card and both tables">
+    <img class="st-wide st-land" src="/w/coch-inicio.webp" alt="Home screen design with the captain card and both tables">
     <h3>The rules engine</h3>
     <p>A pure Swift package with no UIKit, SwiftUI or GameKit imports. Seeded deals, the forced 6–6 opener, legal moves and passes, counterclockwise turns, tranca and tied redeals, and scoring, all unit-tested. Keeping it free of UI code means a Vapor backend could share the same engine for online play later.</p>
     <ul class="st-code">
@@ -756,13 +952,32 @@ html.locked{overflow:hidden;scroll-snap-type:none}
     </ul>
     <h3>The table</h3>
     <p>A SwiftUI table for iPhone and iPad with an adaptive domino chain, crosswise doubles, animated tile placement and Paso, Repartir and Revancha. Clásico plays to 100. Modo Calle, the street-table version, plays to 75, with the capicúa bonus and the Sube la mesa pot.</p>
-    <img loading="lazy" decoding="async" class="st-wide st-land" src="/w/coch-calle.webp" alt="Modo Calle guide: to 75 points, capicúa +10, sube la mesa">
+    <img class="st-wide st-land" src="/w/coch-calle.webp" alt="Modo Calle guide: to 75 points, capicúa +10, sube la mesa">
     <h3>The moments</h3>
     <p>Big plays get their own moment: La Cochina, El Golpe, Dominó, Tranca and Zapatero, with sound, haptics and Reduce Motion support.</p>
     <h3>What’s next</h3>
     <p class="st-out">A TestFlight beta played on a real iPhone, then turn-based Clásico matches with Game Center.</p>
     <p class="st-stack">Swift, SwiftUI, a Swift package for the rules engine · engine tests with swift test</p>
 </template>
+<div class="abt-bg" id="abtBg" hidden></div>
+<div class="abt" id="abt" role="dialog" aria-modal="true" aria-labelledby="abtT" hidden>
+  <div class="abt-tl"><button class="abt-x" type="button" id="abtClose" aria-label="Close">×</button><i></i><i></i></div>
+  <div class="abt-ic" aria-hidden="true"><svg viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.4" stroke-miterlimit="10"><path d="M9 45 L19.5 19 L30 45"/><path d="M34 19 L44.5 45 L55 19"/></g></svg></div>
+  <h2 id="abtT">arcadiovega.com</h2>
+  <p class="abt-v" id="abtV">Version –</p>
+  <dl>
+    <dt>Shipped</dt><dd id="abtShip">–</dd>
+    <dt>Built with</dt><dd>HTML, CSS and JavaScript. No framework.</dd>
+    <dt>Type</dt><dd>Geist, Geist Mono, Fraunces, Inter Tight</dd>
+    <dt>Hosting</dt><dd>Vercel, deploys from main</dd>
+    <dt>Worlds</dt><dd>7</dd>
+  </dl>
+  <div class="abt-cal" id="abtCal" hidden><p>My commits, last 12 weeks</p><div class="cal" id="cal" role="img"></div><p id="calSum"></p></div>
+  <div class="abt-bt"><button type="button" id="relBtn" aria-expanded="false" aria-controls="relNotes">Release Notes…</button><a href="https://github.com/cholohotsauce/portfolio" target="_blank" rel="noopener">View Source ↗</a></div>
+  <ol class="abt-notes" id="relNotes" hidden></ol>
+  <p class="abt-f">Made in Toronto.</p>
+</div>
+<script type="application/json" id="buildInfo">{"version": 24, "sha": "de870a6", "shipped": "2026-11-27T13:29:01-05:00", "notes": [{"n": 24, "t": "Fix the audit findings: role line, honest chat, share image, accessibility, SEO"}, {"n": 23, "t": "Use the Mirror logo: ΛRCΛDIO VEGΛ wordmark and ΛV icon"}, {"n": 22, "t": "Add a gold coin that always sits on the Cashout card"}, {"n": 21, "t": "Tie world hand-offs to the scroll"}, {"n": 20, "t": "Add a Liquid Glass tab bar, a playable domino and hand-offs between worlds"}, {"n": 19, "t": "Add build notes, an aging Burp shelf, chef orders and a one-page version"}], "cal": {"end": "2026-11-28", "days": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 6, 0, 0, 4, 0, 0, 1, 2, 2, 0, 0, 0, 0, 0, 0, 16, 4, 0, 11, 14, 10, 4, 4, 9, 12, 1, 0, 0, 8, 4, 20, 2, 4, 0, 13, 22, 0, 0, 0, 2, 4, 2, 1, 8, 0, 11, 9, 0, 0, 3, 10, 0, 0, 0, 10, 2, 0, 4, 1]}}</script>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -773,6 +988,9 @@ html.locked{overflow:hidden;scroll-snap-type:none}
   const later = []; // timers for the active world
   const wait = (fn, ms) => later.push(setTimeout(fn, reduce ? 0 : ms));
   const clearLater = () => { while (later.length) clearTimeout(later.pop()); };
+  // a light haptic tick on taps: Android through vibrate; iPhone through the invisible switches added at the end
+  const haptic = () => { try { if (navigator.vibrate && matchMedia('(pointer:coarse)').matches) navigator.vibrate(8); } catch (e) {} };
+  const noHx = el => el.innerHTML.replace(/<input[^>]*class="hx"[^>]*>/g, '');
 
   // sentence stagger
   document.querySelectorAll('#sentence .w, #sentence .d, #sentence .lead').forEach((el, i) => el.style.setProperty('--i', i));
@@ -812,7 +1030,7 @@ html.locked{overflow:hidden;scroll-snap-type:none}
   const dots = document.getElementById('dots');
   segs.forEach(s => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', s.dataset.name); b.title = s.dataset.name; b.onclick = () => go(s.id); dots.append(b); });
   const go = id => document.getElementById(id).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
-  document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+  document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { haptic(); go(b.dataset.go); });
 
   // which world is on screen
   let current = null;
@@ -836,6 +1054,7 @@ html.locked{overflow:hidden;scroll-snap-type:none}
     setFavicon(s);
     document.getElementById('bar').classList.toggle('away', s.id !== 'top');
     try { tabbarTo(s); } catch (e) {}
+    try { diTo(s); } catch (e) {}
     document.getElementById('where').textContent = s.dataset.name;
     document.getElementById('prog').style.setProperty('--p', (segs.indexOf(s) / (segs.length - 1) * 100) + '%');
     s.classList.add('on');
@@ -868,7 +1087,7 @@ html.locked{overflow:hidden;scroll-snap-type:none}
     const txt = g < 100 ? g.toFixed(1) : g.toFixed(0);
     if (out.textContent !== txt) { out.textContent = txt; out.classList.remove('tick'); void out.offsetWidth; out.classList.add('tick'); }
   }
-  document.getElementById('preset').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setBrine(+b.dataset.p); });
+  document.getElementById('preset').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { if (!b.classList.contains('sel')) haptic(); setBrine(+b.dataset.p); } });
   document.getElementById('bwIn').addEventListener('input', e => setBrine(null, +e.target.value));
   function setMesa(m, quiet) {
     const pk = document.getElementById('mesa');
@@ -879,9 +1098,10 @@ html.locked{overflow:hidden;scroll-snap-type:none}
       root.style.setProperty('--acc', calle ? '#E9B9A6' : '#ddbe78');
     }
   }
-  document.getElementById('mesa').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setMesa(b.dataset.m); });
+  document.getElementById('mesa').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { if (!b.classList.contains('sel')) haptic(); setMesa(b.dataset.m); } });
   document.getElementById('momentos').addEventListener('click', e => {
     const t = e.currentTarget, on = !t.classList.contains('on');
+    haptic();
     t.classList.toggle('on', on); t.setAttribute('aria-checked', on);
     const s = document.getElementById('cochina');
     if (current === s) { const m = document.querySelector('#mesa .sel').dataset.m; stop(s); setMesa(m); start(s); }
@@ -894,18 +1114,13 @@ html.locked{overflow:hidden;scroll-snap-type:none}
         const cx = document.getElementById('cx');
         const ins = cx.querySelectorAll('.cx-in b');
         const total = document.getElementById('cxTotal');
-        const type = (el, v, at) => {
-          wait(() => el.classList.add('typing'), at);
-          [...v].forEach((c, i) => wait(() => { el.textContent = v.slice(0, i + 1); }, at + 120 + i * 85));
-          wait(() => el.classList.remove('typing'), at + 140 + v.length * 85);
-        };
-        type(ins[0], ins[0].dataset.v, 350);
-        type(ins[1], ins[1].dataset.v, 1000);
-        wait(() => countUp(total, 613.75, 750), 1650);
-        wait(() => cx.classList.add('p2'), 2350);
-        wait(() => cx.classList.add('p3'), 2800);
-        wait(() => flipCoin(2, true), 3300);
-        wait(() => cx.classList.add('p4'), 3900);
+        // the card lands finished: the numbers are there at once, the staff rows slide in and the coin flips
+        ins.forEach(b => { b.textContent = b.dataset.v; });
+        total.textContent = '$613.75';
+        cx.classList.add('p2');
+        wait(() => cx.classList.add('p3'), 120);
+        wait(() => flipCoin(2, true), 650);
+        wait(() => cx.classList.add('p4'), 1250);
       },
       stop() {
         const cx = document.getElementById('cx');
@@ -918,14 +1133,14 @@ html.locked{overflow:hidden;scroll-snap-type:none}
       start() {
         const jars = [...document.querySelectorAll('.jar')];
         const kraut = jars[2];
-        wait(() => kraut.classList.add('burping'), 2300);
         const isl = document.getElementById('island');
-        wait(() => isl.classList.add('compact'), 600);
-        wait(() => { isl.classList.remove('compact'); isl.classList.add('big'); }, 1200);
-        wait(() => { isl.classList.remove('big'); isl.classList.add('compact'); }, 3900);
-        wait(() => { kraut.classList.remove('burping'); kraut.querySelector('.ring').style.setProperty('--len', 100); kraut.querySelector('.day').textContent = '✓'; }, 2900);
+        isl.classList.add('compact'); // the island is already there when the world lands
+        wait(() => { isl.classList.remove('compact'); isl.classList.add('big'); }, 450);
+        wait(() => kraut.classList.add('burping'), 1300);
+        wait(() => setBrine(2.5), 1500); // the sauerkraut gets kraut salt
+        wait(() => { kraut.classList.remove('burping'); kraut.querySelector('.ring').style.setProperty('--len', 100); kraut.querySelector('.day').textContent = '✓'; }, 1900);
+        wait(() => { isl.classList.remove('big'); isl.classList.add('compact'); }, 3000);
         setBrine(2, 500);
-        wait(() => setBrine(2.5), 2500); // the sauerkraut gets kraut salt
       },
       stop() {
         document.getElementById('island').className = 'island';
@@ -949,14 +1164,14 @@ html.locked{overflow:hidden;scroll-snap-type:none}
         const shock = document.createElement('div'); shock.className = 'shock'; els[2].after(shock); // positioned by chain center
         chain.style.position = 'relative';
         const order = [2,3,1,4,0,5,6];
-        wait(() => { els[2].classList.add('in'); }, 650);
+        wait(() => { els[2].classList.add('in'); }, 150);
         if (moments) {
-          wait(() => { document.getElementById('slam').classList.add('go'); shock.classList.add('go'); }, 900);
-          wait(() => els[2].classList.add('pig'), 1500);
-          wait(() => els[2].classList.add('oink'), 2100);
+          wait(() => { document.getElementById('slam').classList.add('go'); shock.classList.add('go'); }, 350);
+          wait(() => els[2].classList.add('pig'), 850);
+          wait(() => els[2].classList.add('oink'), 1250);
         }
-        order.slice(1).forEach((k, n) => wait(() => els[k].classList.add('in'), (moments ? 2500 : 1100) + n * 260));
-        wait(dealHand, (moments ? 2500 : 1100) + order.length * 260 + 300);
+        order.slice(1).forEach((k, n) => wait(() => els[k].classList.add('in'), (moments ? 1450 : 450) + n * 150));
+        wait(dealHand, (moments ? 1450 : 450) + order.length * 150 + 200);
       },
       stop() { const c = document.getElementById('chain'); c.innerHTML = ''; c.style.transform = ''; const sl = document.getElementById('slam'); sl.classList.remove('go'); sl.textContent = '¡La cochina!'; document.getElementById('hand').innerHTML = ''; document.getElementById('handHint').textContent = ''; setMesa('clasico', true); }
     },
@@ -975,10 +1190,13 @@ html.locked{overflow:hidden;scroll-snap-type:none}
           ['me', 'Now I’m looking for a full stack developer role.'],
           ['me', 'Hiring, curious, or just hungry? Leave an order below 👇']
         ];
-        let t = 350, prev = null, lastMe = null;
+        let t = 200, prev = null, lastMe = null;
+        const typingDots = who => { const d = document.createElement('div'); d.className = 'bub typing ' + who; d.innerHTML = '<i></i><i></i><i></i>'; d.id = 'typing'; box.append(d); };
+        // the chef starts typing, thinks better of it, and starts again
+        if (!reduce) { wait(() => typingDots('me'), t); wait(() => document.getElementById('typing')?.remove(), t + 900); t += 1250; }
         lines.forEach(([who, text]) => {
-          wait(() => { const d = document.createElement('div'); d.className = 'bub typing ' + who + (prev && prev !== who ? ' gap' : ''); d.innerHTML = '<i></i><i></i><i></i>'; d.id = 'typing'; box.append(d); }, t);
-          t += Math.min(1300, 500 + text.length * 9);
+          wait(() => { typingDots(who); if (prev && prev !== who) document.getElementById('typing').classList.add('gap'); }, t);
+          t += Math.min(1000, 450 + text.length * 7);
           const gap = prev && prev !== who;
           wait(() => { document.getElementById('typing')?.remove(); const d = document.createElement('div'); d.className = 'bub ' + who + (gap ? ' gap' : ''); d.textContent = text; box.append(d); if (who === 'me') lastMe = d; }, t);
           t += 380; prev = who;
@@ -1102,21 +1320,38 @@ html.locked{overflow:hidden;scroll-snap-type:none}
 
   // case study sheet
   // while a sheet or preview is open, the page behind it can't take focus
-  const setInert = on => document.querySelectorAll('body > header, body > nav, main').forEach(el => { el.inert = on; });
+  const setInert = on => document.querySelectorAll('body > header, body > nav, body > .di, main').forEach(el => { el.inert = on; });
   const sheet = document.getElementById('sheet'), sheetBg = document.getElementById('sheetBg');
   let lastFocus = null;
+  // where the browser supports View Transitions, the button grows into the sheet and the sheet shrinks back into it
+  const canMorph = !!document.startViewTransition && !reduce;
+  let storyBtn = null;
+  function morph(from, to, change) {
+    from.style.viewTransitionName = 'story';
+    const vt = document.startViewTransition(() => { from.style.viewTransitionName = ''; change(); to.style.viewTransitionName = 'story'; });
+    vt.finished.finally(() => { to.style.viewTransitionName = ''; sheet.classList.remove('vt'); sheetBg.classList.remove('vt'); });
+  }
   function openStory(e) {
     const k = (e && e.currentTarget && e.currentTarget.dataset.story) || 'cash';
     const body = document.getElementById('stBody'); body.innerHTML = ''; body.append(document.getElementById('st-' + k).content.cloneNode(true));
-    sheet.dataset.k = k;
-    lastFocus = document.activeElement; sheet.hidden = false; sheetBg.hidden = false; root.classList.add('locked'); setInert(true);
-    requestAnimationFrame(() => { sheet.classList.add('on'); sheetBg.classList.add('on'); });
-    sheet.scrollTop = 0; document.getElementById('storyClose').focus({ preventScroll: true });
+    sheet.dataset.k = k; haptic();
+    lastFocus = document.activeElement; storyBtn = e && e.currentTarget && e.currentTarget.isConnected && e.currentTarget.getBoundingClientRect().width ? e.currentTarget : null;
+    const show = () => { sheet.hidden = false; sheetBg.hidden = false; root.classList.add('locked'); setInert(true); sheet.scrollTop = 0; document.getElementById('storyClose').focus({ preventScroll: true }); };
+    if (canMorph && storyBtn) {
+      sheet.classList.add('vt'); sheetBg.classList.add('vt');
+      morph(storyBtn, sheet, () => { show(); sheet.classList.add('on'); sheetBg.classList.add('on'); });
+    } else {
+      show(); requestAnimationFrame(() => { sheet.classList.add('on'); sheetBg.classList.add('on'); });
+    }
   }
   function closeStory() {
-    sheet.classList.remove('on'); sheetBg.classList.remove('on'); root.classList.remove('locked'); setInert(false);
-    setTimeout(() => { sheet.hidden = true; sheetBg.hidden = true; }, reduce ? 0 : 600);
-    lastFocus && lastFocus.focus({ preventScroll: true });
+    const hide = () => { sheet.classList.remove('on'); sheetBg.classList.remove('on'); root.classList.remove('locked'); setInert(false); lastFocus && lastFocus.focus({ preventScroll: true }); };
+    if (canMorph && storyBtn && storyBtn.isConnected) {
+      sheet.classList.add('vt'); sheetBg.classList.add('vt');
+      morph(sheet, storyBtn, () => { hide(); sheet.hidden = true; sheetBg.hidden = true; });
+    } else {
+      hide(); setTimeout(() => { sheet.hidden = true; sheetBg.hidden = true; }, reduce ? 0 : 600);
+    }
   }
   document.querySelectorAll('[data-story]').forEach(b => b.addEventListener('click', openStory));
   document.getElementById('storyClose').addEventListener('click', closeStory);
@@ -1162,6 +1397,7 @@ html.locked{overflow:hidden;scroll-snap-type:none}
   document.getElementById('order').addEventListener('submit', e => {
     e.preventDefault();
     const f = document.getElementById('field'), text = f.value.trim(); if (!text) return;
+    haptic();
     const box = document.getElementById('msgs'); f.value = '';
     clearLater(); document.getElementById('typing')?.remove(); // the visitor takes over the chat
     box.querySelector('.read')?.remove();
@@ -1177,7 +1413,7 @@ html.locked{overflow:hidden;scroll-snap-type:none}
     setTimeout(() => { ty.innerHTML = '<i></i><i></i><i></i>'; box.append(ty); }, 900);
     reply.forEach((r, k) => setTimeout(() => { ty.remove(); add('me', r, k ? '' : ' gap'); if (k < reply.length - 1) box.append(ty); }, 1900 + k * 1500));
   });
-  document.querySelectorAll('.mini').forEach(m => m.addEventListener('click', () => track('Open site preview', { site: m.querySelector('.lbl b').textContent })));
+  document.querySelectorAll('.mini').forEach(m => m.querySelector('.win').addEventListener('click', () => track('Open site preview', { site: m.querySelector('.lbl b').textContent })));
   document.querySelectorAll('.codebtn').forEach(b => b.addEventListener('click', () => track('Show the code', { world: b.closest('.seg').dataset.name })));
   document.getElementById('island').addEventListener('click', () => track('Burp it'));
   document.getElementById('mesa').addEventListener('click', e => { const b = e.target.closest('button'); if (b) track('Mesa', { mode: b.textContent }); });
@@ -1192,7 +1428,7 @@ html.locked{overflow:hidden;scroll-snap-type:none}
     tabbar.classList.toggle('hide', s.id === 'top');
     const bs = [...tabbar.querySelectorAll('button')], b = bs.find(x => x.dataset.go === s.id);
     bs.forEach(x => { x.classList.toggle('on', x === b); x.toggleAttribute('aria-current', x === b); });
-    if (b) tabbar.style.setProperty('--x', (b.offsetLeft - 6) + 'px');
+    if (b) tabbar.style.setProperty('--x', (b.offsetLeft - parseFloat(getComputedStyle(tabbar).paddingLeft)) + 'px');
   }
 
   // ---- the Cashout coin: always on the card, flips when the split lands or when tapped ----
@@ -1214,7 +1450,7 @@ html.locked{overflow:hidden;scroll-snap-type:none}
     setTimeout(() => { coin.classList.remove('ting'); void coin.offsetWidth; coin.classList.add('ting'); }, 850);
   }
   const coinTails = () => (((coinRot % 360) + 360) % 360) === 180;
-  coin.addEventListener('click', () => { flipCoin(); track('Flip the coin'); });
+  coin.addEventListener('click', () => { haptic(); flipCoin(); track('Flip the coin'); });
 
   // ---- hand-offs, tied to the scroll ----
   // Between two worlds, the real object from the upper one lifts off, arcs and morphs into an object in the lower one.
@@ -1229,7 +1465,7 @@ html.locked{overflow:hidden;scroll-snap-type:none}
     snout: (w, h) => { const sv = document.querySelector('#cochina .mark .snout').cloneNode(true); sv.removeAttribute('class'); sv.style.cssText = `width:${w}px;height:${h}px;display:block`; return sv; },
     ghost: (w, h) => { const im = document.querySelector('#ghostEl img').cloneNode(); im.style.cssText = `width:${w}px;height:${h}px;object-fit:contain;display:block`; return im; },
     win: el => (w, h) => { const v = el().querySelector('video,img'); const src = v.poster || v.currentSrc || v.src;
-      return box(w, h, 'border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.08)', `<div style="height:${Math.max(8, h * .12)}px;background:#ecebe7"></div><img loading="lazy" decoding="async" src="${src}" alt="" style="width:100%;height:calc(100% - ${Math.max(8, h * .12)}px);object-fit:cover;display:block">`); },
+      return box(w, h, 'border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.08)', `<div style="height:${Math.max(8, h * .12)}px;background:#ecebe7"></div><img src="${src}" alt="" style="width:100%;height:calc(100% - ${Math.max(8, h * .12)}px);object-fit:cover;display:block">`); },
     av: (w, h) => box(w, h, 'border-radius:50%;background:linear-gradient(180deg,#a5a5ab,#6e6e73);color:#fff;font:600 16px/1 var(--sans);display:grid;place-items:center', '<svg class="lv" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.4" stroke-miterlimit="10"><path d="M9 45 L19.5 19 L30 45"/><path d="M34 19 L44.5 45 L55 19"/></g></svg>')
   };
   const firstWin = q('#sites .mini .win'), lastWin = q('#sites .mini:last-child .win');
@@ -1295,8 +1531,9 @@ html.locked{overflow:hidden;scroll-snap-type:none}
     const chain = document.getElementById('chain'), ok = (+t.dataset.a === 5 && +t.dataset.b === 3);
     if (!ok) {
       t.style.transform = ''; t.classList.remove('nope'); void t.getBoundingClientRect(); t.classList.add('nope');
-      hint.textContent = 'That one doesn’t match the 5 or the 3. Try again.'; track('Domino', { result: 'miss' }); return;
+      hint.textContent = 'That one doesn’t match the 5 or the 3. Try again.'; haptic(); track('Domino', { result: 'miss' }); return;
     }
+    haptic(); setTimeout(haptic, 140);
     const n = tileEl(3, 5, false); n.classList.add('in');
     endRight ? chain.append(n) : chain.prepend(n);
     t.remove(); hand.querySelectorAll('.tile').forEach(x => x.classList.add('dim'));
@@ -1331,19 +1568,23 @@ html.locked{overflow:hidden;scroll-snap-type:none}
   }));
   document.getElementById('island').addEventListener('click', () => {
     const isl = document.getElementById('island'); if (isl.classList.contains('big')) return;
+    haptic();
     isl.classList.remove('compact'); isl.classList.add('big');
     const kraut = document.querySelectorAll('.jar')[2]; kraut.classList.remove('burping'); void kraut.offsetWidth; kraut.classList.add('burping');
     setTimeout(() => { isl.classList.remove('big'); isl.classList.add('compact'); kraut.classList.remove('burping'); }, 2600);
   });
   const peek = document.getElementById('peek');
   let peekFrom = null;
+  const peekGo = document.getElementById('peekGo');
   document.querySelectorAll('.mini').forEach(m => {
-    m.setAttribute('aria-label', 'Preview ' + m.querySelector('.lbl b').textContent);
-    m.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); m.click(); } });
+    const win = m.querySelector('.win');
+    win.setAttribute('aria-label', 'Preview ' + m.querySelector('.lbl b').textContent);
+    win.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); win.click(); } });
   });
-  document.querySelectorAll('.mini').forEach(m => m.addEventListener('click', e => {
-    e.preventDefault(); peekFrom = m;
-    const w = peek.querySelector('.win'); w.innerHTML = m.querySelector('.win').innerHTML;
+  document.querySelectorAll('.mini').forEach(m => m.querySelector('.win').addEventListener('click', e => {
+    e.preventDefault(); peekFrom = m.querySelector('.win'); haptic();
+    if (m.dataset.url) { peekGo.href = m.dataset.url; peekGo.hidden = false; } else peekGo.hidden = true;
+    const w = peek.querySelector('.win'); w.innerHTML = noHx(m.querySelector('.win'));
     const v = w.querySelector('video'); const src = m.querySelector('video');
     if (v) { v.src = src.currentSrc || src.dataset.src; v.muted = true; v.loop = true; v.playsInline = true; v.play().catch(() => {}); }
     peek.hidden = false; setInert(true); requestAnimationFrame(() => peek.classList.add('show')); document.getElementById('peekClose').focus({ preventScroll: true });
@@ -1370,21 +1611,165 @@ html.locked{overflow:hidden;scroll-snap-type:none}
 
   // keyboard: arrows and space move one world at a time
   addEventListener('keydown', e => {
-    if (e.target.closest('input,textarea,select') || !sheet.hidden || !peek.hidden) return;
+    if (e.target.closest('input,textarea,select') || !sheet.hidden || !peek.hidden || !document.getElementById('abt').hidden || e.target.closest('.di')) return;
     if (e.key === ' ' && e.target.closest('button,a[href],[role=button],[role=switch],[tabindex]')) return; // Space presses the focused control
     const i = segs.indexOf(current);
     if (['ArrowDown', 'PageDown'].includes(e.key) || (e.key === ' ' && !e.shiftKey)) { if (i < segs.length - 1) { e.preventDefault(); go(segs[i + 1].id); } }
     if (['ArrowUp', 'PageUp'].includes(e.key) || (e.key === ' ' && e.shiftKey)) { if (i > 0) { e.preventDefault(); go(segs[i - 1].id); } }
   });
 
+
+  // ---- Dynamic Island menu (desktop): shows where you are and one live detail; opens into the menu ----
+  const di = document.getElementById('di'), diBtn = document.getElementById('diBtn'), diRow = document.getElementById('diRow'), diPanel = document.getElementById('diPanel'), diList = document.getElementById('diList');
+  const LV = '<svg class="lv" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="4" stroke-miterlimit="10"><path d="M9 45 L19.5 19 L30 45"/><path d="M34 19 L44.5 45 L55 19"/></g></svg>';
+  const tbIcon = id => { const b = tabbar.querySelector(`[data-go="${id}"]`); return b ? noHx(b) : LV; };
+  const krautRing = () => { const [, d, of] = JARS[2]; const k = Math.round(d / of * 100); return `<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="#3a3a3c" stroke-width="2.6"/><circle cx="10" cy="10" r="7.5" fill="none" stroke="#ffd76a" stroke-width="2.6" stroke-linecap="round" pathLength="100" stroke-dasharray="${k} 100" transform="rotate(-90 10 10)"/></svg>`; };
+  const DI = {
+    top: { meta: '', v: () => '<span class="gd"></span>Open to work', label: 'Arcadio Vega' },
+    cashout: { meta: 'web app', v: () => '$613.75' },
+    burp: { meta: 'iPhone · SwiftUI', v: () => krautRing() + 'Sauerkraut' },
+    cochina: { meta: 'iPhone game', v: () => '<span class="dom">6|6</span>' },
+    ghost: { meta: 'client site', v: () => '<span class="pd" style="background:#1db954"></span><span class="pd" style="background:#ff4fa3"></span>' },
+    sites: { meta: '4 sites', v: () => '4 sites' },
+    hello: { meta: 'email', v: () => '<span class="gd"></span>Email' }
+  };
+  const SLUG = { cashout: 'cashout', burp: 'burp', cochina: 'la-cochina', ghost: 'miracle-ghost', sites: 'client-sites', hello: 'say-hi' };
+  diList.innerHTML = segs.map(sg => `<li><button type="button" data-di="${sg.id}"><span class="di-ic">${sg.id === 'top' ? LV : tbIcon(sg.id)}</span><span>${sg.id === 'top' ? 'Arcadio Vega' : sg.dataset.name}</span><small>${DI[sg.id] ? DI[sg.id].meta : ''}</small></button></li>`).join('');
+  let diOpen = false, diCur = null;
+  function diSize() {
+    if (diOpen) { di.style.setProperty('--w', '340px'); di.style.setProperty('--h', (38 + diPanel.scrollHeight) + 'px'); }
+    else { di.style.setProperty('--w', Math.ceil(diRow.scrollWidth + 22) + 'px'); di.style.setProperty('--h', '38px'); }
+  }
+  function diTo(s) {
+    diCur = s; const d = DI[s.id] || DI.top;
+    const fill = () => { diRow.innerHTML = `<span class="di-ic">${s.id === 'top' ? LV : tbIcon(s.id)}</span><span>${d.label || s.dataset.name}</span><span class="di-v">${d.v()}</span>`; diSize(); diRow.classList.remove('swap'); };
+    if (diRow.innerHTML && !reduce) { diRow.classList.add('swap'); setTimeout(fill, 180); } else fill();
+    di.querySelector('.di-prog i').style.setProperty('--p', ((segs.indexOf(s) + 1) / segs.length * 100) + '%');
+    diList.querySelectorAll('button').forEach(b => b.setAttribute('aria-current', b.dataset.di === s.id));
+    diBtn.setAttribute('aria-label', `Open the menu. You are on ${s.id === 'top' ? 'the intro' : s.dataset.name}, ${segs.indexOf(s) + 1} of ${segs.length}`);
+  }
+  function diSet(open, focus) {
+    if (open === diOpen) return;
+    diOpen = open; di.classList.toggle('open', open); diBtn.setAttribute('aria-expanded', open);
+    if (open) { diPanel.hidden = false; track('Menu'); } else setTimeout(() => { if (!diOpen) diPanel.hidden = true; }, reduce ? 0 : 300);
+    diSize();
+    if (open && focus) diList.querySelector('[aria-current="true"]')?.focus({ preventScroll: true });
+    if (!open && focus) diBtn.focus({ preventScroll: true });
+  }
+  diBtn.addEventListener('click', e => diSet(!diOpen, e.detail === 0));
+  diList.addEventListener('click', e => { const b = e.target.closest('[data-di]'); if (!b) return; diSet(false); go(b.dataset.di); });
+  document.addEventListener('click', e => { if (diOpen && !di.contains(e.target)) diSet(false); });
+  di.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && diOpen) { e.stopPropagation(); diSet(false, true); }
+    if (diOpen && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      const bs = [...di.querySelectorAll('.di-list button, .di-acts a, .di-acts button')], i = bs.indexOf(document.activeElement);
+      if (i >= 0) { e.preventDefault(); e.stopPropagation(); bs[(i + (e.key === 'ArrowDown' ? 1 : bs.length - 1)) % bs.length].focus(); }
+    }
+  });
+  di.addEventListener('focusout', e => { if (diOpen && !di.contains(e.relatedTarget)) diSet(false); });
+  const copyText = (txt, ok) => { try { navigator.clipboard.writeText(txt).then(() => say(ok), () => say(txt, 4000)); } catch (e) { say(txt, 4000); } };
+  document.getElementById('diCopy').addEventListener('click', () => { copyText('arcadiovega1@gmail.com', 'Email copied'); track('Copy email', { from: 'menu' }); diSet(false); });
+  document.getElementById('diLink').addEventListener('click', () => {
+    const slug = diCur && SLUG[diCur.id]; copyText(location.origin + '/' + (slug || ''), 'Link copied'); track('Copy link', { world: diCur ? diCur.dataset.name : 'Intro' }); diSet(false);
+  });
+  document.getElementById('diMail').addEventListener('click', () => track('Email me', { from: 'menu' }));
+  document.getElementById('hdMail').addEventListener('click', () => track('Email me', { from: 'header' }));
+
+  // ---- per-world links: arcadiovega.com/burp opens straight on Burp ----
+  const deep = Object.keys(SLUG).find(id => location.pathname.replace(/\/+$/, '') === '/' + SLUG[id]);
+
+  // ---- About This Site ----
+  const abt = document.getElementById('abt'), abtBg = document.getElementById('abtBg');
+  const BUILD = (() => { try { return JSON.parse(document.getElementById('buildInfo').textContent); } catch (e) { return null; } })();
+  const dfmt = d => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/Toronto' });
+  function fillAbout(info) {
+    if (!info) return;
+    if (info.version) document.getElementById('abtV').textContent = `Version ${info.version}${info.sha ? ` (${info.sha})` : ''}`;
+    if (info.shipped) document.getElementById('abtShip').textContent = dfmt(info.shipped);
+    if (info.notes && info.notes.length) document.getElementById('relNotes').innerHTML = info.notes.map(n => `<li><a href="https://github.com/cholohotsauce/portfolio/pull/${n.n}" target="_blank" rel="noopener"><span>#${n.n}</span><span>${n.t.replace(/[<>&]/g, '')}</span></a></li>`).join('');
+  }
+  function drawCal(c) {
+    if (!c || !c.days) return;
+    const max = Math.max(1, ...c.days), cal = document.getElementById('cal');
+    // one square per day, Sunday at the top; the first column is padded so weekdays line up
+    const first = new Date(c.end + 'T12:00:00Z'); first.setUTCDate(first.getUTCDate() - c.days.length + 1);
+    const pad = first.getUTCDay();
+    cal.innerHTML = '<i style="visibility:hidden"></i>'.repeat(pad) + c.days.map(n => `<i data-l="${n ? Math.min(4, Math.ceil(n / max * 4)) : 0}" title="${n} commit${n === 1 ? '' : 's'}"></i>`).join('');
+    const total = c.days.reduce((a, b) => a + b, 0), active = c.days.filter(Boolean).length;
+    cal.setAttribute('aria-label', `${total} commits on ${active} of the last ${c.days.length} days`);
+    document.getElementById('calSum').innerHTML = `<b>${total}</b> commits on <b>${active}</b> of ${c.days.length} days, to ${dfmt(c.end + 'T12:00:00-05:00')}`;
+    document.getElementById('abtCal').hidden = false;
+  }
+  fillAbout(BUILD); drawCal(BUILD && BUILD.cal);
+  let fetched = false;
+  async function freshAbout() {
+    // the newest version straight from GitHub, so the panel stays right between builds
+    if (fetched) return; fetched = true;
+    try {
+      const [c, p] = await Promise.all([
+        fetch('https://api.github.com/repos/cholohotsauce/portfolio/commits?sha=main&per_page=1'),
+        fetch('https://api.github.com/repos/cholohotsauce/portfolio/pulls?state=closed&base=main&sort=updated&direction=desc&per_page=30')
+      ]);
+      const info = {};
+      if (c.ok) {
+        const j = await c.json(), last = (c.headers.get('link') || '').match(/[?&]page=(\d+)>; rel="last"/);
+        if (j[0]) { info.sha = j[0].sha.slice(0, 7); info.shipped = j[0].commit.committer.date; }
+        if (last) info.version = +last[1];
+      }
+      if (p.ok) info.notes = (await p.json()).filter(x => x.merged_at).sort((a, b) => b.merged_at.localeCompare(a.merged_at)).slice(0, 6).map(x => ({ n: x.number, t: x.title }));
+      fillAbout(info);
+    } catch (e) {}
+  }
+  let abtFrom = null;
+  function openAbout() {
+    abtFrom = document.activeElement; diSet(false);
+    abt.hidden = false; abtBg.hidden = false; setInert(true); root.classList.add('locked');
+    requestAnimationFrame(() => { abt.classList.add('on'); abtBg.classList.add('on'); });
+    document.getElementById('abtClose').focus({ preventScroll: true }); haptic(); track('About this site'); freshAbout();
+  }
+  function closeAbout() {
+    abt.classList.remove('on'); abtBg.classList.remove('on'); setInert(false); root.classList.remove('locked');
+    setTimeout(() => { abt.hidden = true; abtBg.hidden = true; }, reduce ? 0 : 300);
+    abtFrom && abtFrom.focus && abtFrom.focus({ preventScroll: true });
+  }
+  document.querySelectorAll('[data-about]').forEach(b => b.addEventListener('click', openAbout));
+  document.getElementById('abtClose').addEventListener('click', closeAbout);
+  abtBg.addEventListener('click', closeAbout);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !abt.hidden) closeAbout(); });
+  abt.addEventListener('keydown', e => { // keep Tab inside the panel
+    if (e.key !== 'Tab') return;
+    const f = [...abt.querySelectorAll('button, a[href]')].filter(x => x.offsetParent), a = f[0], z = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+  });
+  const relBtn = document.getElementById('relBtn'), rel = document.getElementById('relNotes');
+  relBtn.addEventListener('click', () => { rel.hidden = !rel.hidden; relBtn.setAttribute('aria-expanded', !rel.hidden); if (!rel.hidden) track('Release notes'); });
+
+  // ---- iPhone haptics: iOS ticks only when a finger flips a real switch, so each tappable control gets an invisible one on top.
+  // The switch takes the tap, keeps the event to itself and clicks the control for it.
+  const ios = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (ios && !navigator.vibrate) {
+    const SEL = 'button, .mini .win, #island';
+    const tick = host => {
+      if (host.closest('#peek, #hand') || [...host.children].some(c => c.classList.contains('hx'))) return;
+      if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+      const x = document.createElement('input'); x.type = 'checkbox'; x.setAttribute('switch', ''); x.className = 'hx'; x.tabIndex = -1; x.setAttribute('aria-hidden', 'true');
+      x.addEventListener('click', e => { e.stopPropagation(); host.click(); });
+      host.append(x);
+    };
+    const all = () => document.querySelectorAll(SEL).forEach(tick);
+    all();
+    let q = 0; new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; all(); }); }).observe(document.body, { childList: true, subtree: true });
+  }
   activate(segs[0]);
   segs.forEach(s => io.observe(s));
+  if (deep) { root.style.scrollBehavior = 'auto'; document.getElementById(deep).scrollIntoView(); root.style.scrollBehavior = ''; }
 
   // type "hala madrid"
   let buf = '';
   addEventListener('keydown', e => { if (e.key.length !== 1) return; buf = (buf + e.key.toLowerCase()).slice(-11); if (buf === 'hala madrid') say('¡Hala Madrid!', 3000); });
 })();
 </script>
+<section class="seg"
 <script defer src="/_vercel/insights/script.js"></script>
 <script defer src="/_vercel/speed-insights/script.js"></script>
 </body>

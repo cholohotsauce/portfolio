@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/(cashout|burp|la-cochina|miracle-ghost|client-sites|say-hi)", "destination": "/index.html" }
+  ]
+}
