@@ -1149,7 +1149,8 @@ html.locked{overflow:hidden;scroll-snap-type:none}
   document.querySelectorAll('[data-story]').forEach(b => b.addEventListener('click', () => track('Read the story', { story: b.dataset.story })));
   document.getElementById('copy').addEventListener('click', () => track('Copy email'));
   document.getElementById('mailme').addEventListener('click', () => track('Email me'));
-  // orders for the chef: they land in Vercel Analytics as 'Order' events, nowhere public
+  // orders for the chef: each one lands in Vercel Analytics as an 'Order' event and in Arcadio's inbox (api/say-hi.js), nowhere public
+  const mailOrder = text => { try { fetch('/api/say-hi', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, page: location.pathname }), keepalive: true }).catch(() => {}); } catch (e) {} };
   let orders = 0;
   // honest replies: the box can't text back, so the first reply points to email
   const mailLink = () => { const a = document.createElement('a'); a.href = 'mailto:arcadiovega1@gmail.com'; a.textContent = 'arcadiovega1@gmail.com'; a.addEventListener('click', () => track('Email me', { from: 'chat' })); return a; };
@@ -1169,7 +1170,7 @@ html.locked{overflow:hidden;scroll-snap-type:none}
     const mine = add('you', text, ' gap');
     const rec = document.createElement('div'); rec.className = 'read'; rec.textContent = 'Delivered'; box.append(rec);
     if (orders >= 3) { setTimeout(() => add('me', 'Kitchen’s full for now. Email me for anything else 😄', ' gap'), 700); return; }
-    track('Order', { text: text.slice(0, 120) });
+    track('Order', { text: text.slice(0, 120) }); mailOrder(text.slice(0, 120));
     const reply = REPLIES[orders++ % REPLIES.length];
     setTimeout(() => { rec.textContent = 'Read ' + fmt.format(new Date()).toLowerCase(); const h = document.createElement('span'); h.className = 'tap'; h.textContent = '❤️'; mine.append(h); }, 600);
     const ty = document.createElement('div'); ty.className = 'bub typing me gap';
